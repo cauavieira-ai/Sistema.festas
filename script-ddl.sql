@@ -49,3 +49,16 @@ CREATE TABLE evento (
     FOREIGN KEY (id_tipo)        REFERENCES tipo_evento (id_tipo),
     FOREIGN KEY (id_local)       REFERENCES local_evento (id_local)
 );
+-- convidados do evento
+CREATE TABLE convidado (
+    id_convidado   INT AUTO_INCREMENT PRIMARY KEY,
+    id_evento      INT          NOT NULL,
+    nome_completo  VARCHAR(100) NOT NULL,
+    telefone       VARCHAR(20),
+    grupo_familiar VARCHAR(60),
+    eh_titular     BOOLEAN      NOT NULL DEFAULT TRUE,
+    status_rsvp    VARCHAR(12)  NOT NULL DEFAULT 'Pendente'
+                   CHECK (status_rsvp IN ('Pendente','Confirmado','Recusado')),
+    UNIQUE (id_convidado, id_evento),
+    FOREIGN KEY (id_evento) REFERENCES evento (id_evento)
+);
