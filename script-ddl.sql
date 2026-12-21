@@ -84,3 +84,27 @@ CREATE TABLE portaria (
     data_hora_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_convite)  REFERENCES convite (id_convite),
     FOREIGN KEY (id_operador) REFERENCES operador_portaria (id_operador)
+);
+USE sistema_festas;
+
+-- Cenario 1 - Configuracao inicial: tipos de evento, locais e equipe de portaria.
+INSERT INTO tipo_evento (id_tipo, nome, descricao) VALUES
+    (1,'Aniversario','Festas de aniversario'),
+    (2,'Casamento','Cerimonia e recepcao'),
+    (3,'Corporativo','Eventos de empresas'),
+    (4,'Formatura','Bailes e colacoes'),
+    (5,'Cha de bebe','Recepcoes familiares');
+
+INSERT INTO local_evento (id_local, nome, endereco, cidade, capacidade) VALUES
+    (1,'Espaco Jardim','Rua das Acacias, 120','Natal',150),
+    (2,'Buffet Mar Azul','Av. Beira Mar, 800','Natal',200),
+    (3,'Centro Empresarial Potengi','Av. Central, 45','Parnamirim',300),
+    (4,'Clube Serrano','Rua do Comercio, 10','Santa Cruz',250),
+    (5,'Casa Villa Flor','Rua das Flores, 33','Sao Jose de Mipibu',80);
+
+INSERT INTO operador_portaria (id_operador, nome, cpf, turno) VALUES
+    (1,'Carlos Lima','11111111101','Noite'),
+    (2,'Fernanda Rocha','11111111102','Noite'),
+    (3,'Joao Batista','11111111103','Tarde'),
+    (4,'Patricia Nunes','11111111104','Manha'),
+    (5,'Rafael Souza','11111111105','Tarde');
