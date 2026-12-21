@@ -49,6 +49,7 @@ CREATE TABLE evento (
     FOREIGN KEY (id_tipo)        REFERENCES tipo_evento (id_tipo),
     FOREIGN KEY (id_local)       REFERENCES local_evento (id_local)
 );
+
 -- convidados do evento
 CREATE TABLE convidado (
     id_convidado   INT AUTO_INCREMENT PRIMARY KEY,
@@ -62,3 +63,24 @@ CREATE TABLE convidado (
     UNIQUE (id_convidado, id_evento),
     FOREIGN KEY (id_evento) REFERENCES evento (id_evento)
 );
+
+-- Convite com QR Code individual 
+CREATE TABLE convite (
+    id_convite     INT AUTO_INCREMENT PRIMARY KEY,
+    id_convidado   INT         NOT NULL UNIQUE,
+    id_evento      INT         NOT NULL,
+    codigo_qr      VARCHAR(50) NOT NULL UNIQUE,
+    status_convite VARCHAR(10) NOT NULL DEFAULT 'Ativo'
+                   CHECK (status_convite IN ('Ativo','Utilizado','Cancelado')),
+    data_emissao   DATE        NOT NULL,
+    FOREIGN KEY (id_convidado, id_evento) REFERENCES convidado (id_convidado, id_evento)
+);
+
+-- Registro de entrada na portaria
+CREATE TABLE portaria (
+    id_entrada        INT AUTO_INCREMENT PRIMARY KEY,
+    id_convite        INT      NOT NULL UNIQUE,
+    id_operador       INT      NOT NULL,
+    data_hora_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_convite)  REFERENCES convite (id_convite),
+    FOREIGN KEY (id_operador) REFERENCES operador_portaria (id_operador)
