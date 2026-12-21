@@ -1,0 +1,51 @@
+CREATE DATABASE IF NOT EXISTS sistema_festas;
+USE sistema_festas;
+
+-- Responsaveis pelos eventos
+CREATE TABLE organizador (
+    id_organizador INT AUTO_INCREMENT PRIMARY KEY,
+    nome           VARCHAR(100) NOT NULL,
+    telefone       VARCHAR(20)  NOT NULL,
+    email          VARCHAR(100) NOT NULL UNIQUE,
+    data_cadastro  DATE         NOT NULL
+);
+
+-- Os Tipos de evento sendo eles aniversário,casamento entre outros.
+CREATE TABLE tipo_evento (
+    id_tipo   INT AUTO_INCREMENT PRIMARY KEY,
+    nome      VARCHAR(50)  NOT NULL UNIQUE,
+    descricao VARCHAR(150) NOT NULL,
+    ativo     BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
+-- onde acontecem os eventos
+CREATE TABLE local_evento (
+    id_local   INT AUTO_INCREMENT PRIMARY KEY,
+    nome       VARCHAR(100) NOT NULL,
+    endereco   VARCHAR(150) NOT NULL,
+    cidade     VARCHAR(60)  NOT NULL,
+    capacidade INT          NOT NULL CHECK (capacidade > 0)
+);
+
+
+-- Equipe da recepção e chek-in do evento na portaria
+CREATE TABLE operador_portaria (
+    id_operador INT AUTO_INCREMENT PRIMARY KEY,
+    nome        VARCHAR(100) NOT NULL,
+    cpf         CHAR(11)     NOT NULL UNIQUE,
+    turno       VARCHAR(10)  NOT NULL CHECK (turno IN ('Manha','Tarde','Noite'))
+);
+
+-- Eventos cadastrados
+CREATE TABLE evento (
+    id_evento         INT AUTO_INCREMENT PRIMARY KEY,
+    id_organizador    INT          NOT NULL,
+    id_tipo           INT          NOT NULL,
+    id_local          INT          NOT NULL,
+    nome_evento       VARCHAR(100) NOT NULL,
+    data_hora         DATETIME     NOT NULL,
+    capacidade_maxima INT          NOT NULL CHECK (capacidade_maxima > 0),
+    FOREIGN KEY (id_organizador) REFERENCES organizador (id_organizador),
+    FOREIGN KEY (id_tipo)        REFERENCES tipo_evento (id_tipo),
+    FOREIGN KEY (id_local)       REFERENCES local_evento (id_local)
+);
