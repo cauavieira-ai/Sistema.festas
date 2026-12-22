@@ -27,6 +27,7 @@ O sistema será utilizado por três perfis de usuários:
 
 ## DIAGRAMA ENTIDADE E RELACIONAMENTO
 
+<img width="737" height="550" alt="image" src="https://github.com/user-attachments/assets/750359d2-2435-4a40-9d5e-ccad7f16783c" />
 
 
 ## DIAGRAMA RELACIONAL
