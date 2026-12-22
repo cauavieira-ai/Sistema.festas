@@ -104,7 +104,7 @@ ALTER TABLE evento
     ADD COLUMN status_evento VARCHAR(10) NOT NULL DEFAULT 'Agendado'
     CHECK (status_evento IN ('Agendado','Realizado','Cancelado'));
 
--- Nome de festa de empresa.
+-- Regra de negocio: o nome com empresa, campanha e ano nao cabia em 100 caracteres.
 ALTER TABLE evento
     MODIFY COLUMN nome_evento VARCHAR(150) NOT NULL;
 
