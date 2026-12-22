@@ -99,7 +99,7 @@ INNER JOIN convidado o ON o.id_evento = c.id_evento AND o.nome_completo = c.nome
 
 -- Antes de apagar, olhamos o que esta pendurado no duplicado:
 -- tem convite? Chegou a entrar na festa?
--- Cenario 7 - Auditoria e Atualizacao Cadastral/Operacional
+-- Ordem da exclusao: primeiro o convite (filha), depois o convidado (pai).
 SELECT v.id_convite, v.id_convidado, v.status_convite, p.id_entrada FROM convite v
 LEFT JOIN portaria p ON p.id_convite = v.id_convite
 WHERE v.id_convidado = 14;
