@@ -27,11 +27,12 @@ O sistema será utilizado por três perfis de usuários:
 
 ## DIAGRAMA ENTIDADE E RELACIONAMENTO
 
-![Diagrama entidade e relacionamento](DIAGRAMA-ER.png)
+
 
 ## DIAGRAMA RELACIONAL
 
-![Diagrama relacional](DIAGRAMA-RELACIONAL.png)
+<img width="1270" height="823" alt="Captura de tela 2026-12-22 053551" src="https://github.com/user-attachments/assets/3db3035d-d961-47ee-a69c-5b1f5dadc578" />
+
 
 ## Banco de Dados (MySQL)
 
