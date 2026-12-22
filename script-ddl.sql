@@ -1,13 +1,7 @@
 -- =====================================================================
--- script-ddl.sql | Sistema de Controle de Acesso - Festas e Eventos
--- SGBD: MySQL 8 / MariaDB
---
--- Aqui a gente monta a "casa" do sistema: cria o banco e as tabelas
+-- Aqui a gente monta a casa do sistema: cria o banco e as tabelas
 -- que vao guardar os eventos, os convidados e as entradas.
 -- =====================================================================
--- Atencao, pessoal! Esta linha apaga o banco antigo, se ele existir.
--- Assim da para rodar tudo de novo sem dor de cabeca. So nao rode
--- em um banco com dados de verdade, ta?
 DROP DATABASE IF EXISTS sistema_festas;
 CREATE DATABASE sistema_festas;
 USE sistema_festas;
@@ -22,7 +16,6 @@ CREATE TABLE organizador (
 );
 
 -- Vai ser o que? Aniversario, casamento, formatura...
--- Se a gente parar de fazer um tipo, e so desativar, sem apagar a historia.
 CREATE TABLE tipo_evento (
     id_tipo   INT AUTO_INCREMENT PRIMARY KEY,
     nome      VARCHAR(50)  NOT NULL UNIQUE,
@@ -30,7 +23,7 @@ CREATE TABLE tipo_evento (
     ativo     BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
--- Onde a gente vai se encontrar. E tem que caber pelo menos uma pessoa, ne?
+-- Onde vai acontecer o evento
 CREATE TABLE local_evento (
     id_local   INT AUTO_INCREMENT PRIMARY KEY,
     nome       VARCHAR(100) NOT NULL,
@@ -39,7 +32,7 @@ CREATE TABLE local_evento (
     capacidade INT          NOT NULL CHECK (capacidade > 0)
 );
 
--- O pessoal que fica na porta, com um sorriso no rosto e o leitor na mao.
+-- portaria e repcçao do evento.
 CREATE TABLE operador_portaria (
     id_operador INT AUTO_INCREMENT PRIMARY KEY,
     nome        VARCHAR(100) NOT NULL,
@@ -47,7 +40,7 @@ CREATE TABLE operador_portaria (
     turno       VARCHAR(10)  NOT NULL CHECK (turno IN ('Manha','Tarde','Noite'))
 );
 
--- Aqui mora a festa! Quem organiza, que tipo e, onde e quando vai ser.
+-- Quem organiza, que tipo e, onde e quando vai ser e quantas pessoas cabem.
 CREATE TABLE evento (
     id_evento         INT AUTO_INCREMENT PRIMARY KEY,
     id_organizador    INT          NOT NULL,
@@ -61,8 +54,8 @@ CREATE TABLE evento (
     FOREIGN KEY (id_local)       REFERENCES local_evento (id_local)
 );
 
--- A famosa lista de convidados. Todo mundo entra como 'Pendente'
--- ate dar aquela resposta: vou ou nao vou.
+-- lista de convidados. Todo mundo entra como 'Pendente'
+-- ate confirmar se vai ou não.
 CREATE TABLE convidado (
     id_convidado   INT AUTO_INCREMENT PRIMARY KEY,
     id_evento      INT          NOT NULL,
@@ -78,7 +71,6 @@ CREATE TABLE convidado (
 );
 
 -- Um convite por pessoa, cada um com seu QR Code.
--- Nada de mandar print para o primo!
 CREATE TABLE convite (
     id_convite     INT AUTO_INCREMENT PRIMARY KEY,
     id_convidado   INT         NOT NULL UNIQUE,
@@ -91,7 +83,7 @@ CREATE TABLE convite (
     FOREIGN KEY (id_convidado, id_evento) REFERENCES convidado (id_convidado, id_evento)
 );
 
--- O caderninho da porta: quem chegou, que horas e quem deixou passar.
+-- quem chegou, de que horas e quem deixou passar.
 CREATE TABLE portaria (
     id_entrada        INT AUTO_INCREMENT PRIMARY KEY,
     id_convite        INT      NOT NULL UNIQUE,  -- cada convite so entra uma vez
@@ -112,18 +104,17 @@ ALTER TABLE evento
     ADD COLUMN status_evento VARCHAR(10) NOT NULL DEFAULT 'Agendado'
     CHECK (status_evento IN ('Agendado','Realizado','Cancelado'));
 
--- Nome de festa de empresa e quase um textao,
--- entao demos mais espaco para ele.
+-- Nome de festa de empresa.
 ALTER TABLE evento
     MODIFY COLUMN nome_evento VARCHAR(150) NOT NULL;
 
--- Tem gente que nao pode comer gluten, lactose... O buffet precisa saber,
--- para ninguem passar mal nem ficar so olhando.
+-- Tem gente que nao pode comer gluten, lactose entre outros e o buffet precisa saber,
+-- para ninguem passar mal ou algo pior
 ALTER TABLE convidado
     ADD COLUMN restricao_alimentar VARCHAR(100) NOT NULL DEFAULT 'Nenhuma';
 
 -- Antes de deixar entrar, o banco da uma conferida: convite cancelado
--- (ou ja usado) nao passa, nem com muita conversa.
+-- (ou ja usado) nao passa.
 DELIMITER $$
 CREATE TRIGGER trg_confere_qr BEFORE INSERT ON portaria
 FOR EACH ROW
@@ -135,7 +126,7 @@ BEGIN
 END$$
 DELIMITER ;
 
--- Passou pela porta? O QR Code ja era: vira 'Utilizado' na hora.
+-- Passou pela porta?o qr vira 'Utilizado' na hora.
 CREATE TRIGGER trg_invalida_qr AFTER INSERT ON portaria
 FOR EACH ROW
     UPDATE convite SET status_convite = 'Utilizado' WHERE id_convite = NEW.id_convite;
