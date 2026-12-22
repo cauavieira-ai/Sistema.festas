@@ -1,8 +1,5 @@
 -- =====================================================================
--- script-dml.sql | Povoamento orientado a cenarios
---
--- Agora vamos dar vida ao banco! Os dados seguem uma historinha, na ordem
--- em que as coisas aconteceriam no dia a dia.
+-- Agora vamos dar vida ao banco! no dml
 -- =====================================================================
 USE sistema_festas;
 
@@ -37,7 +34,7 @@ INSERT INTO organizador (id_organizador, nome, telefone, email, data_cadastro) V
     (5,'Lucas Martins','84990000005','lucas@example.com','2026-09-15'),
     (6,'TESTE SISTEMA','00000000000','teste@teste.com','2026-09-20');
 
--- Cenario 3 - Agenda aberta, bora marcar as festas.
+-- Cenario 3 - Agenda aberta, marcando as festas.
 INSERT INTO evento (id_evento, id_organizador, id_tipo, id_local, nome_evento, data_hora, capacidade_maxima) VALUES
     (1,1,1,1,'Aniversario de 30 anos da Mariana','2026-08-15 19:00:00',100),
     (2,2,2,2,'Casamento de Pedro e Ana','2026-10-10 17:00:00',180),
@@ -45,8 +42,8 @@ INSERT INTO evento (id_evento, id_organizador, id_tipo, id_local, nome_evento, d
     (4,4,4,4,'Formatura de Juliana','2027-01-23 21:00:00',200),
     (5,5,5,5,'Cha de bebe da Helena','2027-02-14 15:00:00',60);
 
--- Cenario 4 - Chamando a galera! Uns ja confirmaram, outros recusaram
--- e alguns ainda estao naquele 'vou ver e te aviso'.
+-- Cenario 4 - Uns ja confirmaram, outros recusaram
+-- e alguns ainda estao naquele 'esperando'.
 INSERT INTO convidado (id_convidado, id_evento, nome_completo, telefone, grupo_familiar, eh_titular, status_rsvp) VALUES
     (1, 1, 'Ana Beatriz Silva', '84981000001', 'Silva', 1, 'Confirmado'),
     (2, 1, 'Bruno Silva', NULL, 'Silva', 0, 'Confirmado'),
@@ -62,10 +59,10 @@ INSERT INTO convidado (id_convidado, id_evento, nome_completo, telefone, grupo_f
     (12, 5, 'Marcos Vieira', '84981000012', NULL, 1, 'Confirmado'),
     (13, 5, 'Natalia Vieira', NULL, 'Vieira', 0, 'Pendente'),
     (14, 4, 'Jorge Medeiros', '84981000010', NULL, 1, 'Pendente');
--- Ops: o Jorge (14) entrou duas vezes na lista. Vamos resolver mais adiante.
+-- o Jorge (14) entrou duas vezes na lista. Vamos resolver la na frente.
 
--- Cenario 5 - Convites saindo do forno, cada um com seu QR Code.
--- (Larissa e Natalia ainda nao receberam, por isso faltam os ids 11 e 13.)
+-- Cenario 5 - Convites sendo enviados, cada um com seu QR Code.
+-- Larissa e Natalia ainda nao receberam, por isso faltam os ids 11 e 13.
 INSERT INTO convite (id_convite, id_convidado, id_evento, codigo_qr, status_convite, data_emissao) VALUES
     (1, 1, 1, 'QR-EV1-0001', 'Ativo', '2026-08-01'),
     (2, 2, 1, 'QR-EV1-0002', 'Ativo', '2026-08-01'),
@@ -80,7 +77,7 @@ INSERT INTO convite (id_convite, id_convidado, id_evento, codigo_qr, status_conv
     (12, 12, 5, 'QR-EV5-0012', 'Ativo', '2026-12-10'),
     (14, 14, 4, 'QR-EV4-0014', 'Cancelado', '2026-12-01');
 
--- Cenario 6 - Chegou o dia! A fila anda e o QR Code vai sendo lido.
+-- Cenario 6 - no dia do evento,A fila anda e o QR Code vai sendo lido.
 INSERT INTO portaria (id_entrada, id_convite, id_operador, data_hora_entrada) VALUES
     (1,1,1,'2026-08-15 19:05:00'),
     (2,2,1,'2026-08-15 19:06:00'),
@@ -95,13 +92,13 @@ INSERT INTO portaria (id_entrada, id_convite, id_operador, data_hora_entrada) VA
 -- =====================================================================
 
 -- Cenario 7 - Hora de colocar a vida em dia.
--- Essas duas festas ja foram (e deixaram saudade), entao: 'Realizado'.
+-- Essas duas festas ja foram, entao vai estar como 'Realizado'.
 UPDATE evento SET status_evento = 'Realizado' WHERE id_evento = 1;
 UPDATE evento SET status_evento = 'Realizado' WHERE id_evento = 2;
 -- A Camila nao respondeu e a festa passou. Fica como recusado, sem convite.
 UPDATE convidado SET status_rsvp = 'Recusado' WHERE id_convidado = 3;
 UPDATE convite SET status_convite = 'Cancelado' WHERE id_convite = 3;
--- A Isabela avisou: nada de gluten para ela.
+-- A Isabela avisou: que não pode gluten.
 UPDATE convidado SET restricao_alimentar = 'Sem gluten' WHERE id_convidado = 9;
 -- Larissa e Pedro trocaram de numero. Anotado!
 UPDATE convidado SET telefone = '84982000011' WHERE id_convidado = 11;
@@ -109,9 +106,9 @@ UPDATE organizador SET telefone = '84992000002' WHERE id_organizador = 2;
 -- A Casa Villa Flor fez uma reforma e agora cabe mais gente.
 UPDATE local_evento SET capacidade = 90 WHERE id_local = 5;
 
--- Cenario 8 - Faxina final. Tchau, Jorge repetido (o primeiro continua).
+-- Cenario 8 - Faxina final.Jorge repetido vai ser excluido e o primeiro continua.
 -- Sai o convite antes, porque ele depende do cadastro do convidado.
 DELETE FROM convite WHERE id_convite = 14;
 DELETE FROM convidado WHERE id_convidado = 14;
--- E o cadastro de teste tambem vai embora. Ate nunca mais!
+-- E o cadastro de teste tambem vai embora.
 DELETE FROM organizador WHERE id_organizador = 6;
