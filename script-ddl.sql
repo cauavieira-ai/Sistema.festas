@@ -1,7 +1,12 @@
-CREATE DATABASE IF NOT EXISTS sistema_festas;
+ =====================================================================
+-- script-ddl.sql | Sistema de Controle de Acesso - Festas e Eventos
+-- SGBD: MySQL 8 / MariaDB
+-- =====================================================================
+-- ATENCAO: apaga o banco anterior para o script poder ser executado do zero.
+DROP DATABASE IF EXISTS sistema_festas;
+CREATE DATABASE sistema_festas;
 USE sistema_festas;
 
--- Responsaveis pelos eventos
 CREATE TABLE organizador (
     id_organizador INT AUTO_INCREMENT PRIMARY KEY,
     nome           VARCHAR(100) NOT NULL,
@@ -10,7 +15,6 @@ CREATE TABLE organizador (
     data_cadastro  DATE         NOT NULL
 );
 
--- Os Tipos de evento sendo eles aniversário,casamento entre outros.
 CREATE TABLE tipo_evento (
     id_tipo   INT AUTO_INCREMENT PRIMARY KEY,
     nome      VARCHAR(50)  NOT NULL UNIQUE,
@@ -18,7 +22,6 @@ CREATE TABLE tipo_evento (
     ativo     BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
--- onde acontecem os eventos
 CREATE TABLE local_evento (
     id_local   INT AUTO_INCREMENT PRIMARY KEY,
     nome       VARCHAR(100) NOT NULL,
@@ -27,8 +30,6 @@ CREATE TABLE local_evento (
     capacidade INT          NOT NULL CHECK (capacidade > 0)
 );
 
-
--- Equipe da recepção e chek-in do evento na portaria
 CREATE TABLE operador_portaria (
     id_operador INT AUTO_INCREMENT PRIMARY KEY,
     nome        VARCHAR(100) NOT NULL,
@@ -36,7 +37,6 @@ CREATE TABLE operador_portaria (
     turno       VARCHAR(10)  NOT NULL CHECK (turno IN ('Manha','Tarde','Noite'))
 );
 
--- Eventos cadastrados
 CREATE TABLE evento (
     id_evento         INT AUTO_INCREMENT PRIMARY KEY,
     id_organizador    INT          NOT NULL,
@@ -50,11 +50,11 @@ CREATE TABLE evento (
     FOREIGN KEY (id_local)       REFERENCES local_evento (id_local)
 );
 
--- convidados do evento
 CREATE TABLE convidado (
     id_convidado   INT AUTO_INCREMENT PRIMARY KEY,
     id_evento      INT          NOT NULL,
     nome_completo  VARCHAR(100) NOT NULL,
+    documento      VARCHAR(20),  -- conferido na portaria
     telefone       VARCHAR(20),
     grupo_familiar VARCHAR(60),
     eh_titular     BOOLEAN      NOT NULL DEFAULT TRUE,
@@ -64,7 +64,6 @@ CREATE TABLE convidado (
     FOREIGN KEY (id_evento) REFERENCES evento (id_evento)
 );
 
--- Convite com QR Code individual 
 CREATE TABLE convite (
     id_convite     INT AUTO_INCREMENT PRIMARY KEY,
     id_convidado   INT         NOT NULL UNIQUE,
@@ -73,38 +72,41 @@ CREATE TABLE convite (
     status_convite VARCHAR(10) NOT NULL DEFAULT 'Ativo'
                    CHECK (status_convite IN ('Ativo','Utilizado','Cancelado')),
     data_emissao   DATE        NOT NULL,
+    -- garante que o convite pertence ao mesmo evento do convidado
     FOREIGN KEY (id_convidado, id_evento) REFERENCES convidado (id_convidado, id_evento)
 );
 
--- Registro de entrada na portaria
 CREATE TABLE portaria (
     id_entrada        INT AUTO_INCREMENT PRIMARY KEY,
-    id_convite        INT      NOT NULL UNIQUE,
+    id_convite        INT      NOT NULL UNIQUE,  -- um check-in por QR Code
     id_operador       INT      NOT NULL,
     data_hora_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_convite)  REFERENCES convite (id_convite),
     FOREIGN KEY (id_operador) REFERENCES operador_portaria (id_operador)
 );
-USE sistema_festas;
 
--- Cenario 1 - Configuracao inicial: tipos de evento, locais e equipe de portaria.
-INSERT INTO tipo_evento (id_tipo, nome, descricao) VALUES
-    (1,'Aniversario','Festas de aniversario'),
-    (2,'Casamento','Cerimonia e recepcao'),
-    (3,'Corporativo','Eventos de empresas'),
-    (4,'Formatura','Bailes e colacoes'),
-    (5,'Cha de bebe','Recepcoes familiares');
+-- =====================================================================
+-- ETAPA 1 - EVOLUCAO DA ESTRUTURA
+-- =====================================================================
 
-INSERT INTO local_evento (id_local, nome, endereco, cidade, capacidade) VALUES
-    (1,'Espaco Jardim','Rua das Acacias, 120','Natal',150),
-    (2,'Buffet Mar Azul','Av. Beira Mar, 800','Natal',200),
-    (3,'Centro Empresarial Potengi','Av. Central, 45','Parnamirim',300),
-    (4,'Clube Serrano','Rua do Comercio, 10','Santa Cruz',250),
-    (5,'Casa Villa Flor','Rua das Flores, 33','Sao Jose de Mipibu',80);
+-- Regra de negocio: a gestao precisa saber se o evento esta agendado,
+-- realizado ou cancelado. DEFAULT preserva os registros existentes.
+ALTER TABLE evento
+    ADD COLUMN status_evento VARCHAR(10) NOT NULL DEFAULT 'Agendado'
+    CHECK (status_evento IN ('Agendado','Realizado','Cancelado'));
 
-INSERT INTO operador_portaria (id_operador, nome, cpf, turno) VALUES
-    (1,'Carlos Lima','11111111101','Noite'),
-    (2,'Fernanda Rocha','11111111102','Noite'),
-    (3,'Joao Batista','11111111103','Tarde'),
-    (4,'Patricia Nunes','11111111104','Manha'),
-    (5,'Rafael Souza','11111111105','Tarde');
+-- Regra de negocio: eventos corporativos costumam ter nomes longos
+-- (empresa + campanha + ano), que nao cabiam em 100 caracteres.
+ALTER TABLE evento
+    MODIFY COLUMN nome_evento VARCHAR(150) NOT NULL;
+
+-- Regra de negocio: o buffet precisa conhecer restricoes alimentares.
+ALTER TABLE convidado
+    ADD COLUMN restricao_alimentar VARCHAR(100) NOT NULL DEFAULT 'Nenhuma';
+
+-- Regra de negocio 4: o QR Code e invalidado logo apos o primeiro uso.
+-- (o reuso tambem e barrado pelo UNIQUE de portaria.id_convite)
+CREATE TRIGGER trg_invalida_qr AFTER INSERT ON portaria
+FOR EACH ROW
+    UPDATE convite SET status_convite = 'Utilizado' WHERE id_convite = NEW.id_convite;
+
