@@ -91,7 +91,7 @@ INSERT INTO portaria (id_entrada, id_convite, id_operador, data_hora_entrada) VA
 -- Os IDs usados aqui foram descobertos nas investigacoes do script-dql.sql.
 -- =====================================================================
 
--- Cenario 7 - Hora de colocar a vida em dia.
+-- Cenario 7 - Auditoria e Atualizacao Cadastral/Operacional
 -- Essas duas festas ja foram, entao vai estar como 'Realizado'.
 UPDATE evento SET status_evento = 'Realizado' WHERE id_evento = 1;
 UPDATE evento SET status_evento = 'Realizado' WHERE id_evento = 2;
@@ -106,7 +106,7 @@ UPDATE organizador SET telefone = '84992000002' WHERE id_organizador = 2;
 -- A Casa Villa Flor fez uma reforma e agora cabe mais gente.
 UPDATE local_evento SET capacidade = 90 WHERE id_local = 5;
 
--- Cenario 8 - Faxina final.Jorge repetido vai ser excluido e o primeiro continua.
+-- Cenario 8 - Expurgo de Registros Invalidos
 -- Sai o convite antes, porque ele depende do cadastro do convidado.
 DELETE FROM convite WHERE id_convite = 14;
 DELETE FROM convidado WHERE id_convidado = 14;
