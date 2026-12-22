@@ -1,15 +1,13 @@
 -- =====================================================================
 -- script-dql.sql | Investigacoes e relatorios
 --
--- Primeiro a gente faz o papel de detetive e procura o que esta errado
--- (logo depois do DDL e dos INSERTs, ANTES dos UPDATEs/DELETEs).
--- Os relatorios, la no final, foram rodados DEPOIS da faxina.
+-- aqui primeiro procuramos o que esta errado.
+-- Os relatorios, la no final, foram rodados DEPOIS da limpeza no codigo.
 -- =====================================================================
 USE sistema_festas;
 
--- INVESTIGACAO 1: o que precisa ser corrigido? (UPDATES)
-
--- Tem festa que ja acabou e ninguem avisou o sistema? Vamos cacar.
+-- INVESTIGACAO 1: o que precisa ser corrigido?
+-- Tem festa que ja acabou e ninguem avisou o sistema? Vamos caçar.
 -- (A de 18/12 fica de fora: a equipe ainda vai fechar.)
 SELECT id_evento, nome_evento, data_hora, status_evento FROM evento
 WHERE data_hora < '2026-12-01' AND status_evento = 'Agendado';
@@ -21,7 +19,7 @@ WHERE data_hora < '2026-12-01' AND status_evento = 'Agendado';
 -- |         2 | Casamento de Pedro e Ana          | 2026-10-10 17:00:00 | Agendado      |
 -- +-----------+-----------------------------------+---------------------+---------------+
 
--- Quem deixou a gente no vacuo numa festa que ja passou?
+-- Quem deixou a gente no vacuo numa festa que ja passou.
 SELECT c.id_convidado, c.nome_completo, c.status_rsvp, e.data_hora FROM convidado c
 INNER JOIN evento e ON e.id_evento = c.id_evento
 WHERE c.status_rsvp = 'Pendente' AND e.data_hora < '2026-12-01';
@@ -32,7 +30,7 @@ WHERE c.status_rsvp = 'Pendente' AND e.data_hora < '2026-12-01';
 -- |            3 | Camila Dantas | Pendente    | 2026-08-15 19:00:00 |
 -- +--------------+---------------+-------------+---------------------+
 
--- Sobrou convite 'Ativo' de festa antiga? Isso e porta aberta, melhor fechar.
+-- Sobrou convite 'Ativo' de festa antiga? Isso e porta aberta,aqui e melhor fechar.
 SELECT v.id_convite, v.codigo_qr, v.status_convite FROM convite v
 INNER JOIN evento e ON e.id_evento = v.id_evento
 WHERE v.status_convite = 'Ativo' AND e.data_hora < '2026-12-01';
@@ -83,7 +81,7 @@ WHERE nome = 'Casa Villa Flor';
 -- |        5 | Casa Villa Flor |         80 |
 -- +----------+-----------------+------------+
 
--- INVESTIGACAO 2: o que precisa ser apagado? (DELETES)
+-- INVESTIGACAO 2: o que precisa ser apagado? 
 
 -- Tem convidado em dobro na mesma festa? Mostramos so a copia.
 -- (o <=> compara telefones mesmo quando os dois estao vazios)
@@ -121,8 +119,7 @@ WHERE o.nome LIKE '%TESTE%';
 -- +----------------+---------------+-----------------+-----------+
 
 -- =====================================================================
--- ETAPA 3 - RELATORIOS GERENCIAIS
--- Com a casa arrumada, respondemos as perguntas de quem gerencia.
+-- ETAPA 3 - RELATORIOS GERENCIAIS.
 -- =====================================================================
 
 -- 3.1 - Quem entrou em cada festa, onde foi, a que horas e quem abriu a porta?
@@ -146,7 +143,7 @@ ORDER BY e.data_hora DESC, p.data_hora_entrada ASC;
 -- | Aniversario de 30 anos da Mariana | Espaco Jardim              | Bruno Silva       | QR-EV1-0002 | Carlos Lima    | 2026-08-15 19:06:00 |
 -- +-----------------------------------+----------------------------+-------------------+-------------+----------------+---------------------+
 
--- 3.2 - Quem esta na lista, mas ainda nao deu as caras na portaria?
+-- 3.2 - Quem esta na lista, mas ainda nao apareceu na portaria.
 SELECT c.nome_completo, e.nome_evento, c.status_rsvp, v.status_convite
 FROM convidado c
 LEFT JOIN evento e ON e.id_evento = c.id_evento
@@ -167,8 +164,8 @@ ORDER BY c.nome_completo;
 -- | Natalia Vieira | Cha de bebe da Helena             | Pendente    | NULL           |
 -- +----------------+-----------------------------------+-------------+----------------+
 
--- 3.3 - E ai, a festa bombou? Quem foi chamado, quem prometeu e quem apareceu.
--- Festa sem convidado ou que ainda nao rolou tambem aparece, com zero.
+-- 3.3 -  Quem foi chamado, quem prometeu e quem apareceu.
+-- Festa sem convidado ou que ainda nao aconteceu tambem aparece, com zero.
 SELECT e.nome_evento, t.nome AS tipo, COUNT(c.id_convidado) AS convidados,
        COALESCE(SUM(c.status_rsvp = 'Confirmado'), 0) AS confirmados,
        COUNT(p.id_entrada) AS presentes
